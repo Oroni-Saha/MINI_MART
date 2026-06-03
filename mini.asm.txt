@@ -1,0 +1,899 @@
+global _start
+
+section .data
+; ── Stores data that does not change
+
+; ── Dividers & formatting ────────────────────────────────────
+div_star    db "**************************************************", 10
+div_star_l  equ $ - div_star
+div_eq      db "==============================================", 10
+div_eq_l    equ $ - div_eq
+div_dash    db "----------------------------------------------", 10
+div_dash_l  equ $ - div_dash
+newline     db 10
+space       db " "
+
+; ── Welcome ──────────────────────────────────────────────────
+msg_welcome db "        WELCOME TO MINIMART POS", 10
+msg_welcome_l equ $ - msg_welcome
+
+; ── Main menu ────────────────────────────────────────────────
+msg_mainmenu    db "              MAIN MENU", 10
+msg_mainmenu_l  equ $ - msg_mainmenu
+msg_opt1        db "  [1] Food", 10
+msg_opt1_l      equ $ - msg_opt1
+msg_opt2        db "  [2] Beverages", 10
+msg_opt2_l      equ $ - msg_opt2
+msg_opt3        db "  [3] Others", 10
+msg_opt3_l      equ $ - msg_opt3
+msg_opt4        db "  [4] Checkout", 10
+msg_opt4_l      equ $ - msg_opt4
+msg_opt5        db "  [5] Exit", 10
+msg_opt5_l      equ $ - msg_opt5
+msg_choice      db "  Your choice: "
+msg_choice_l    equ $ - msg_choice
+msg_invalid     db "  [!] Invalid option. Please try again.", 10
+msg_invalid_l   equ $ - msg_invalid
+
+; ── Cart status ───────────────────────────────────────────────
+msg_cart_pre    db "  Cart: "
+msg_cart_pre_l  equ $ - msg_cart_pre
+msg_cart_suf    db " item(s)", 10
+msg_cart_suf_l  equ $ - msg_cart_suf
+
+; ── Sub-menu items: Food ─────────────────────────────────────
+msg_food_title  db "  FOOD", 10
+msg_food_title_l equ $ - msg_food_title
+msg_f1  db "  [1] Nasi Lemak                     RM   5.50", 10
+msg_f1_l equ $ - msg_f1
+msg_f2  db "  [2] Chicken Sandwich               RM   6.00", 10
+msg_f2_l equ $ - msg_f2
+msg_f3  db "  [3] Instant Noodles                RM   2.50", 10
+msg_f3_l equ $ - msg_f3
+msg_f4  db "  [4] Canned Sardines                RM   3.80", 10
+msg_f4_l equ $ - msg_f4
+msg_f5  db "  [5] White Bread                    RM   3.20", 10
+msg_f5_l equ $ - msg_f5
+msg_f6  db "  [6] Fried Chicken                  RM   7.50", 10
+msg_f6_l equ $ - msg_f6
+msg_f7  db "  [7] Checkout", 10
+msg_f7_l equ $ - msg_f7
+msg_f8  db "  [8] Back to Main Menu", 10
+msg_f8_l equ $ - msg_f8
+
+; ── Sub-menu items: Beverages ────────────────────────────────
+msg_bev_title   db "  BEVERAGES", 10
+msg_bev_title_l equ $ - msg_bev_title
+msg_b1  db "  [1] Mineral Water                  RM   1.50", 10
+msg_b1_l equ $ - msg_b1
+msg_b2  db "  [2] Milo (Can)                     RM   3.00", 10
+msg_b2_l equ $ - msg_b2
+msg_b3  db "  [3] 100Plus                        RM   2.50", 10
+msg_b3_l equ $ - msg_b3
+msg_b4  db "  [4] Orange Juice                   RM   4.00", 10
+msg_b4_l equ $ - msg_b4
+msg_b5  db "  [5] Teh Tarik                      RM   2.20", 10
+msg_b5_l equ $ - msg_b5
+msg_b6  db "  [6] Coffee (3-in-1)                RM   1.80", 10
+msg_b6_l equ $ - msg_b6
+msg_b7  db "  [7] Checkout", 10
+msg_b7_l equ $ - msg_b7
+msg_b8  db "  [8] Back to Main Menu", 10
+msg_b8_l equ $ - msg_b8
+
+; ── Sub-menu items: Others ───────────────────────────────────
+msg_oth_title   db "  OTHERS", 10
+msg_oth_title_l equ $ - msg_oth_title
+msg_o1  db "  [1] Tissue Box                     RM   4.50", 10
+msg_o1_l equ $ - msg_o1
+msg_o2  db "  [2] Shampoo                        RM   8.90", 10
+msg_o2_l equ $ - msg_o2
+msg_o3  db "  [3] Toothpaste                     RM   5.50", 10
+msg_o3_l equ $ - msg_o3
+msg_o4  db "  [4] Hand Soap                      RM   3.70", 10
+msg_o4_l equ $ - msg_o4
+msg_o5  db "  [5] AA Batteries                   RM   6.00", 10
+msg_o5_l equ $ - msg_o5
+msg_o6  db "  [6] Notebook                       RM   4.20", 10
+msg_o6_l equ $ - msg_o6
+msg_o7  db "  [7] Checkout", 10
+msg_o7_l equ $ - msg_o7
+msg_o8  db "  [8] Back to Main Menu", 10
+msg_o8_l equ $ - msg_o8
+
+; ── Quantity / cart messages ─────────────────────────────────
+msg_qty         db "  Enter quantity: "
+msg_qty_l       equ $ - msg_qty
+msg_added       db "  [+] Item added to cart!", 10
+msg_added_l     equ $ - msg_added
+msg_bad_qty     db "  [!] Invalid quantity. Try again.", 10
+msg_bad_qty_l   equ $ - msg_bad_qty
+
+; ── Checkout / voucher ───────────────────────────────────────
+msg_voucher_hdr db "  VOUCHER CODE", 10
+msg_voucher_hdr_l equ $ - msg_voucher_hdr
+msg_voucher_ask db "  Enter voucher code (or press Enter to skip): "
+msg_voucher_ask_l equ $ - msg_voucher_ask
+msg_voucher_ok  db "  [+] Voucher accepted! 10% discount applied.", 10
+msg_voucher_ok_l equ $ - msg_voucher_ok
+msg_voucher_bad db "  [!] Invalid voucher code. Try again", 10
+msg_voucher_bad_l equ $ - msg_voucher_bad
+msg_voucher_skip db "  No voucher applied.", 10
+msg_voucher_skip_l equ $ - msg_voucher_skip
+msg_no_items    db "  [!] Cart is empty. Nothing to checkout.", 10
+msg_no_items_l  equ $ - msg_no_items
+
+; voucher string (SAVE10, no newline)
+voucher_code    db "SAVE10"
+voucher_code_l  equ $ - voucher_code
+
+; ── Receipt header/footer ────────────────────────────────────
+msg_rec_hdr1    db "*                                                *", 10
+msg_rec_hdr1_l  equ $ - msg_rec_hdr1
+msg_rec_hdr2    db "*       MINIMART RECEIPT                         *", 10
+msg_rec_hdr2_l  equ $ - msg_rec_hdr2
+msg_rec_hdr3    db "*       Thank you for shopping with us!          *", 10
+msg_rec_hdr3_l  equ $ - msg_rec_hdr3
+msg_rec_col     db "  ITEM                              AMOUNT (RM)", 10
+msg_rec_col_l   equ $ - msg_rec_col
+msg_rec_ftr1    db "*                                                *", 10
+msg_rec_ftr1_l  equ $ - msg_rec_ftr1
+msg_rec_ftr2    db "*   Please come again! Have a great day  :)     *", 10
+msg_rec_ftr2_l  equ $ - msg_rec_ftr2
+
+; ── Receipt label strings ────────────────────────────────────
+lbl_subtotal    db "  Subtotal                         RM "
+lbl_subtotal_l  equ $ - lbl_subtotal
+lbl_discount    db "  Discount (10%)                  -RM "
+lbl_discount_l  equ $ - lbl_discount
+lbl_afterdisc   db "  After Discount                   RM "
+lbl_afterdisc_l equ $ - lbl_afterdisc
+lbl_tax         db "  Tax (6% SST)                     RM "
+lbl_tax_l       equ $ - lbl_tax
+lbl_total       db "  GRAND TOTAL                      RM "
+lbl_total_l     equ $ - lbl_total
+lbl_items       db "  Items in cart: "
+lbl_items_l     equ $ - lbl_items
+lbl_items_suf   db " line(s)", 10
+lbl_items_suf_l equ $ - lbl_items_suf
+lbl_rm_prefix   db "  "
+lbl_x           db " (x"
+lbl_x_l         equ $ - lbl_x
+lbl_at          db " @ RM"
+lbl_at_l        equ $ - lbl_at
+lbl_line_end    db ")", 10
+lbl_line_end_l  equ $ - lbl_line_end
+lbl_spaces      db "                   RM "
+lbl_spaces_l    equ $ - lbl_spaces
+
+; ── Goodbye ──────────────────────────────────────────────────
+msg_bye         db "  Goodbye! Thanks for visiting Minimart.", 10, 10
+msg_bye_l       equ $ - msg_bye
+
+; ============================================================
+; Item prices stored as integer cents (1/100 RM)
+; ============================================================
+food_prices   dq 550, 600, 250, 380, 320, 750
+bev_prices    dq 150, 300, 250, 400, 220, 180
+oth_prices    dq 450, 890, 550, 370, 600, 420
+
+; Item names for receipt
+fname1 db "Nasi Lemak",0
+fname2 db "Chicken Sandwich",0
+fname3 db "Instant Noodles",0
+fname4 db "Canned Sardines",0
+fname5 db "White Bread",0
+fname6 db "Fried Chicken",0
+
+bname1 db "Mineral Water",0
+bname2 db "Milo (Can)",0
+bname3 db "100Plus",0
+bname4 db "Orange Juice",0
+bname5 db "Teh Tarik",0
+bname6 db "Coffee (3-in-1)",0
+
+oname1 db "Tissue Box",0
+oname2 db "Shampoo",0
+oname3 db "Toothpaste",0
+oname4 db "Hand Soap",0
+oname5 db "AA Batteries",0
+oname6 db "Notebook",0
+
+; ── Stores addresses of Item Names 
+food_names  dq fname1, fname2, fname3, fname4, fname5, fname6
+bev_names   dq bname1, bname2, bname3, bname4, bname5, bname6
+oth_names   dq oname1, oname2, oname3, oname4, oname5, oname6
+
+section .bss
+
+; ── I/O buffer ───────────────────────────────────────────────
+buf         resb 64
+buf_len     equ 64
+
+; ── Temporary storage for converting number into texts
+num_str     resb 32
+
+; ── Cart: up to 50 entries
+;    Each entry: 8 bytes name-ptr, 8 bytes price (cents), 8 bytes qty
+;    = 24 bytes each
+CART_ENTRY_SZ equ 24
+MAX_CART_ENTRIES equ 50
+cart_data   resb CART_ENTRY_SZ * MAX_CART_ENTRIES
+cart_count  resq 1          ; stores number of cart entries
+
+; ── Voucher flag ─────────────────────────────────────────────
+voucher_used resq 1         ; 1 = discount applied
+
+section .text
+
+; ============================================================
+;   SYSCALL HELPERS
+; ============================================================
+
+; write(1, addr, len)
+%macro sys_write 2
+    mov rax, 1
+    mov rdi, 1
+    mov rsi, %1
+    mov rdx, %2
+    syscall
+%endmacro
+
+; read(0, buf, len) → rax = bytes read
+%macro sys_read 2
+    mov rax, 0
+    mov rdi, 0
+    mov rsi, %1
+    mov rdx, %2
+    syscall
+%endmacro
+
+; exit(code)
+%macro sys_exit 1
+    mov rax, 60
+    mov rdi, %1
+    syscall
+%endmacro
+
+; ============================================================
+;   print_str: Print null-terminated strings in rsi
+;   Finds the length of strings with unknown length then calls write syscall
+; ============================================================
+print_str:
+    push rbx
+    mov rbx, rsi      ; copies the string to rbx
+.loop:
+    cmp byte [rbx], 0
+    je  .done
+    inc rbx
+    jmp .loop
+.done:
+    sub rbx, rsi       ; start-end=length
+    mov rax, 1
+    mov rdi, 1
+    mov rdx, rbx    ; length of string moved to rdx
+    syscall
+    pop rbx
+    ret
+
+; ============================================================
+;   print_uint: print rax as decimal integer (no newline)
+;   Prints integer number in rax and converts into text 
+; ============================================================
+print_uint:
+    push rbx
+    push rcx
+    push rdx
+    push rdi
+    lea  rdi, [num_str + 31]
+    mov  byte [rdi], 0    ; adds a null terminator to mark the end of the string
+    mov  rcx, 10
+    test rax, rax
+    jnz  .convert
+    dec  rdi
+    mov  byte [rdi], '0'
+    jmp  .print
+.convert:
+    test rax, rax
+    jz   .print
+    xor  rdx, rdx
+    div  rcx    ; rax quotient rdx remainder
+    add  dl, '0'
+    dec  rdi
+    mov  [rdi], dl ; stores digit from right to left
+    jmp  .convert
+.print:
+    mov  rsi, rdi       ;rsi now shows the location of the string
+    call print_str
+    pop  rdi
+    pop  rdx
+    pop  rcx
+    pop  rbx
+    ret
+
+; ============================================================
+;   print_cents: print value in cents as "XX.XX" (RM format)
+;   rax = cents value
+; ============================================================
+print_cents:
+    push rbx
+    push rcx
+    push rdx
+    mov  rbx, rax
+    ; integer part
+    xor  rdx, rdx
+    mov  rcx, 100
+    div  rcx   
+    ; rax (quotient) = ringgit, rdx (remainder) = cents remainder
+    push rdx
+    call print_uint
+    ; decimal point
+    sys_write dot_char, 1
+    pop  rdx
+    ; two-digit cents
+    mov  rax, rdx
+    cmp  rax, 10
+    jge  .no_pad
+    sys_write zero_char, 1
+.no_pad:
+    call print_uint
+    pop  rdx
+    pop  rcx
+    pop  rbx
+    ret
+
+; ============================================================
+;   read_line: reads a line from stdin into buf
+;   returns length in rax (includes newline if present)
+;   read user input using the linux read syscall to get keyboard input and store it into buf 
+; ============================================================
+read_line:
+    sys_read buf, buf_len
+    ret
+
+; ============================================================
+;   parse_uint: parse buf → rax (integer), 0 if invalid/empty
+;   converts text inside buffer into an integer number
+; ============================================================
+parse_uint:
+    push rbx
+    push rcx
+    xor  rax, rax
+    xor  rcx, rcx
+    lea  rbx, [buf]
+.loop:
+    movzx ecx, byte [rbx]
+    cmp  cl, 10     ; newline
+    je   .done
+    cmp  cl, 13     ; CR
+    je   .done
+    cmp  cl, 0
+    je   .done
+    cmp  cl, '0'
+    jl   .invalid
+    cmp  cl, '9'
+    jg   .invalid
+    imul rax, rax, 10
+    sub  cl, '0'
+    add  rax, rcx  ;adds the digit to the current number
+    inc  rbx
+    jmp  .loop
+.done:
+    pop  rcx
+    pop  rbx
+    ret
+.invalid:
+    xor  rax, rax
+    pop  rcx
+    pop  rbx
+    ret
+
+; ============================================================
+;   strlen_buf: calculate the length of null-terminated string at rsi → rcx
+; ============================================================
+strlen_buf:
+    push rax
+    xor  rcx, rcx
+.loop:
+    mov  al, [rsi + rcx]    ;rsi=memory rcx=counter, go to the string address plus current position
+    test al, al
+    jz   .done
+    inc  rcx
+    jmp  .loop
+.done:
+    pop  rax
+    ret
+
+; ============================================================
+;   DATA: dot, zero helper chars
+; ============================================================
+section .data
+dot_char    db "."
+zero_char   db "0"
+
+; ============================================================
+;   _start
+; ============================================================
+section .text
+_start:
+    ; initialise cart_count = 0, voucher_used = 0
+    mov qword [cart_count],  0
+    mov qword [voucher_used], 0
+
+    sys_write div_eq, div_eq_l
+    sys_write msg_welcome, msg_welcome_l
+    sys_write div_eq, div_eq_l
+
+main_menu:
+    sys_write newline, 1
+    sys_write div_eq, div_eq_l
+    sys_write msg_mainmenu, msg_mainmenu_l
+    sys_write div_eq, div_eq_l
+    sys_write msg_opt1, msg_opt1_l
+    sys_write msg_opt2, msg_opt2_l
+    sys_write msg_opt3, msg_opt3_l
+    sys_write msg_opt4, msg_opt4_l
+    sys_write msg_opt5, msg_opt5_l
+    sys_write div_dash, div_dash_l
+
+    ; print cart count
+    sys_write msg_cart_pre, msg_cart_pre_l
+    mov rax, [cart_count]
+    call print_uint
+    sys_write msg_cart_suf, msg_cart_suf_l
+    sys_write div_dash, div_dash_l
+    sys_write msg_choice, msg_choice_l
+
+    call read_line
+    call parse_uint
+
+    cmp rax, 1
+    je  do_food
+    cmp rax, 2
+    je  do_bev
+    cmp rax, 3
+    je  do_oth
+    cmp rax, 4
+    je  do_checkout
+    cmp rax, 5
+    je  do_exit
+
+    sys_write msg_invalid, msg_invalid_l
+    jmp main_menu
+
+; ============================================================
+;   EXIT
+; ============================================================
+do_exit:
+    sys_write msg_bye, msg_bye_l
+    sys_exit 0
+
+; ============================================================
+;   FOOD submenu
+; ============================================================
+do_food:
+    sys_write newline, 1
+    sys_write div_eq, div_eq_l
+    sys_write msg_food_title, msg_food_title_l
+    sys_write div_eq, div_eq_l
+    sys_write msg_f1, msg_f1_l
+    sys_write msg_f2, msg_f2_l
+    sys_write msg_f3, msg_f3_l
+    sys_write msg_f4, msg_f4_l
+    sys_write msg_f5, msg_f5_l
+    sys_write msg_f6, msg_f6_l
+    sys_write msg_f7, msg_f7_l
+    sys_write msg_f8, msg_f8_l
+    sys_write div_dash, div_dash_l
+    sys_write msg_choice, msg_choice_l
+    call read_line
+    call parse_uint
+
+    cmp rax, 8
+    je  main_menu
+    cmp rax, 7
+    je  do_checkout
+    cmp rax, 1
+    jl  .bad
+    cmp rax, 6
+    jg  .bad
+
+    ; rax = 1..6, get price and name
+    push rax                    ; save item index (1-based)
+    dec  rax                    ; 0-based
+    mov  r8, rax
+    lea  r9, [food_prices]  ; loads addresses of food items to r9
+    mov  r10, [r9 + r8*8]      ; price in cents
+    lea  r11, [food_names] ;  loads addresses of food prices to 11
+    mov  r12, [r11 + r8*8]     ; name ptr
+
+    sys_write msg_qty, msg_qty_l
+    call read_line
+    call parse_uint
+    test rax, rax
+    jz   .bad_qty
+
+    ; rax = qty, r10 = price cents, r12 = name ptr
+    call add_cart_entry
+    sys_write msg_added, msg_added_l
+    pop  rax                    ; discard saved index
+    jmp  main_menu
+
+.bad_qty:
+    sys_write msg_bad_qty, msg_bad_qty_l
+    pop  rax
+    jmp  main_menu
+
+.bad:
+    sys_write msg_invalid, msg_invalid_l
+    jmp main_menu
+
+; ============================================================
+;   BEVERAGES submenu
+; ============================================================
+do_bev:
+    sys_write newline, 1
+    sys_write div_eq, div_eq_l
+    sys_write msg_bev_title, msg_bev_title_l
+    sys_write div_eq, div_eq_l
+    sys_write msg_b1, msg_b1_l
+    sys_write msg_b2, msg_b2_l
+    sys_write msg_b3, msg_b3_l
+    sys_write msg_b4, msg_b4_l
+    sys_write msg_b5, msg_b5_l
+    sys_write msg_b6, msg_b6_l
+    sys_write msg_b7, msg_b7_l
+    sys_write msg_b8, msg_b8_l
+    sys_write div_dash, div_dash_l
+    sys_write msg_choice, msg_choice_l
+    call read_line
+    call parse_uint
+
+    cmp rax, 8
+    je  main_menu
+    cmp rax, 7
+    je  do_checkout
+    cmp rax, 1
+    jl  .bad
+    cmp rax, 6
+    jg  .bad
+
+    push rax
+    dec  rax
+    mov  r8, rax
+    lea  r9, [bev_prices]
+    mov  r10, [r9 + r8*8]
+    lea  r11, [bev_names]
+    mov  r12, [r11 + r8*8]
+
+    sys_write msg_qty, msg_qty_l
+    call read_line
+    call parse_uint
+    test rax, rax
+    jz   .bad_qty
+
+    call add_cart_entry
+    sys_write msg_added, msg_added_l
+    pop  rax
+    jmp  main_menu
+
+.bad_qty:
+    sys_write msg_bad_qty, msg_bad_qty_l
+    pop  rax
+    jmp  main_menu
+.bad:
+    sys_write msg_invalid, msg_invalid_l
+    jmp main_menu
+
+; ============================================================
+;   OTHERS submenu
+; ============================================================
+do_oth:
+    sys_write newline, 1
+    sys_write div_eq, div_eq_l
+    sys_write msg_oth_title, msg_oth_title_l
+    sys_write div_eq, div_eq_l
+    sys_write msg_o1, msg_o1_l
+    sys_write msg_o2, msg_o2_l
+    sys_write msg_o3, msg_o3_l
+    sys_write msg_o4, msg_o4_l
+    sys_write msg_o5, msg_o5_l
+    sys_write msg_o6, msg_o6_l
+    sys_write msg_o7, msg_o7_l
+    sys_write msg_o8, msg_o8_l
+    sys_write div_dash, div_dash_l
+    sys_write msg_choice, msg_choice_l
+    call read_line
+    call parse_uint
+
+    cmp rax, 8
+    je  main_menu
+    cmp rax, 7
+    je  do_checkout
+    cmp rax, 1
+    jl  .bad
+    cmp rax, 6
+    jg  .bad
+
+    push rax
+    dec  rax
+    mov  r8, rax
+    lea  r9, [oth_prices]
+    mov  r10, [r9 + r8*8]
+    lea  r11, [oth_names]
+    mov  r12, [r11 + r8*8]
+
+    sys_write msg_qty, msg_qty_l
+    call read_line
+    call parse_uint
+    test rax, rax
+    jz   .bad_qty
+
+    call add_cart_entry
+    sys_write msg_added, msg_added_l
+    pop  rax
+    jmp  main_menu
+
+.bad_qty:
+    sys_write msg_bad_qty, msg_bad_qty_l
+    pop  rax
+    jmp  main_menu
+.bad:
+    sys_write msg_invalid, msg_invalid_l
+    jmp main_menu
+
+
+
+; ============================================================
+;   add_cart_entry
+;   rax = qty,  r10 = price (cents),  r12 = name ptr
+;   Accumulates if same name already in cart
+; ============================================================
+add_cart_entry:
+    push rbx
+    push rcx
+    push rsi
+    push rdi
+    push r13
+    push r14
+
+    mov  r13, rax           ; qty
+    mov  r14, [cart_count]
+    xor  rbx, rbx           ; index
+
+.search:
+    cmp  rbx, r14
+    jge  .new_entry
+    ; cart entry offset = rbx * CART_ENTRY_SZ
+    imul rcx, rbx, CART_ENTRY_SZ
+    lea  rdi, [cart_data + rcx]   ; rdi now points to current cart entry
+    mov  rsi, [rdi]         ; stored name ptr
+    cmp  rsi, r12
+    jne  .next
+    ; same item – add qty
+    add  [rdi + 16], r13
+    jmp  .done
+.next:
+    inc  rbx
+    jmp  .search
+
+.new_entry:
+    cmp  r14, MAX_CART_ENTRIES
+    jge  .done              ; cart full, silently ignore
+    imul rcx, r14, CART_ENTRY_SZ
+    lea  rdi, [cart_data + rcx]
+    mov  [rdi],      r12    ; name ptr
+    mov  [rdi + 8],  r10    ; price cents
+    mov  [rdi + 16], r13    ; qty
+    inc  r14
+    mov  [cart_count], r14
+
+.done:
+    pop  r14
+    pop  r13
+    pop  rdi
+    pop  rsi
+    pop  rcx
+    pop  rbx
+    ret
+
+; ============================================================
+;   CHECKOUT
+; ============================================================
+do_checkout:
+    ; check empty cart
+    mov rax, [cart_count]
+    test rax, rax
+    jz  .empty
+
+    ; ── Voucher prompt ────────────────────────────────────
+    sys_write newline, 1
+    sys_write div_eq, div_eq_l
+    sys_write msg_voucher_hdr, msg_voucher_hdr_l
+    sys_write div_eq, div_eq_l
+
+.voucher_loop:
+    sys_write msg_voucher_ask, msg_voucher_ask_l
+    call read_line
+
+    ; check if just newline (skip)
+    movzx eax, byte [buf]
+    cmp al, 10
+    je  .no_voucher
+    cmp al, 13
+    je  .no_voucher
+    cmp al, 0
+    je  .no_voucher
+
+    ; compare with "SAVE10"
+    lea rsi, [buf]
+    lea rdi, [voucher_code]
+    mov rcx, voucher_code_l
+    call memcmp_n
+    test rax, rax
+    jz   .voucher_ok
+    sys_write msg_voucher_bad, msg_voucher_bad_l
+    jmp .voucher_loop
+
+.voucher_ok:
+    mov qword [voucher_used], 1    ; set voucher applied
+    sys_write msg_voucher_ok, msg_voucher_ok_l
+    jmp .calc
+
+.no_voucher:
+    mov qword [voucher_used], 0
+    sys_write msg_voucher_skip, msg_voucher_skip_l
+
+.calc:
+    ; ── Compute subtotal (cents) ──────────────────────────
+    xor  r13, r13               ; subtotal accumulator (cents)
+    xor  rbx, rbx               ; cart index
+
+.sum_loop:
+    mov  r14, [cart_count]
+    cmp  rbx, r14  ;compares current cart index to total cart count
+    jge  .sum_done
+    imul rcx, rbx, CART_ENTRY_SZ
+    lea  rdi, [cart_data + rcx]
+    mov  r10, [rdi + 8]         ; price cents
+    mov  r11, [rdi + 16]        ; qty
+    imul r10, r11               ; line total cents
+    add  r13, r10
+    inc  rbx
+    jmp  .sum_loop
+
+.sum_done:
+    ; r13 = subtotal cents
+    ; discount = subtotal * 10 / 100  (integer cents)
+    xor  r8, r8                 ; discount = 0
+    cmp  qword [voucher_used], 1
+    jne  .no_disc
+    mov  rax, r13
+    imul rax, 10
+    xor  rdx, rdx
+    mov  rcx, 100
+    div  rcx
+    mov  r8, rax                ; r8 = discount cents
+.no_disc:
+    mov  r9, r13
+    sub  r9, r8                 ; r9 = after_discount cents
+
+    ; tax = after_discount * 6 / 100
+    mov  rax, r9
+    imul rax, 6
+    xor  rdx, rdx
+    mov  rcx, 100
+    div  rcx
+    mov  r15, rax               ; r15 = tax cents
+
+    ; grand_total = after_discount + tax
+    mov  rbx, r9
+    add  rbx, r15               ; rbx = grand_total cents
+
+    ; ── Print receipt ──────────────────────────────────────
+    sys_write newline, 1
+    sys_write newline, 1
+    sys_write div_star, div_star_l
+    sys_write msg_rec_hdr1, msg_rec_hdr1_l
+    sys_write msg_rec_hdr2, msg_rec_hdr2_l
+    sys_write msg_rec_hdr3, msg_rec_hdr3_l
+    sys_write msg_rec_hdr1, msg_rec_hdr1_l
+    sys_write div_star, div_star_l
+    sys_write div_dash, div_dash_l
+
+    ; subtotal
+    sys_write lbl_subtotal, lbl_subtotal_l
+    mov rax, r13
+    call print_cents
+    sys_write newline, 1
+
+    ; discount (only if applied)
+    cmp qword [voucher_used], 1
+    jne .skip_disc_line
+    sys_write lbl_discount, lbl_discount_l
+    mov rax, r8
+    call print_cents
+    sys_write newline, 1
+.skip_disc_line:
+
+    ; after discount
+    sys_write lbl_afterdisc, lbl_afterdisc_l
+    mov rax, r9
+    call print_cents
+    sys_write newline, 1
+
+    ; tax
+    sys_write lbl_tax, lbl_tax_l
+    mov rax, r15
+    call print_cents
+    sys_write newline, 1
+
+    sys_write div_eq, div_eq_l
+
+    ; grand total
+    sys_write lbl_total, lbl_total_l
+    mov rax, rbx
+    call print_cents
+    sys_write newline, 1
+
+    sys_write div_star, div_star_l
+
+    ; items count
+    sys_write lbl_items, lbl_items_l
+    mov rax, [cart_count]
+    call print_uint
+    sys_write lbl_items_suf, lbl_items_suf_l
+
+    sys_write div_star, div_star_l
+    sys_write msg_rec_ftr1, msg_rec_ftr1_l
+    sys_write msg_rec_ftr2, msg_rec_ftr2_l
+    sys_write msg_rec_ftr1, msg_rec_ftr1_l
+    sys_write div_star, div_star_l
+    sys_write newline, 1
+
+    sys_exit 0
+
+.empty:
+    sys_write msg_no_items, msg_no_items_l
+    jmp main_menu
+
+; ============================================================
+;   memcmp_n: compare [rsi] vs [rdi] for rcx bytes
+;   returns rax = 0 if equal, 1 if not
+;   Also verifies buf[rcx] is newline or 0 (no trailing chars)
+;  rcx= Length of SAVE10
+; ============================================================
+memcmp_n:
+    push rbx
+    push rcx
+    push rsi
+    push rdi
+    xor  rbx, rbx
+.loop:
+    cmp  rbx, rcx
+    jge  .check_end
+    mov  al, [rsi + rbx] ; gets one character from input
+    cmp  al, [rdi + rbx] ;  compares current character 
+    jne  .not_equal
+    inc  rbx
+    jmp  .loop
+.check_end:
+    ; buf[rcx] must be newline, CR, or null
+    mov al, [rsi + rbx]
+    cmp al, 10
+    je  .equal
+    cmp al, 13
+    je  .equal
+    cmp al, 0
+    je  .equal
+.not_equal:
+    mov rax, 1
+    jmp .ret
+.equal:
+    xor rax, rax
+.ret:
+    pop  rdi
+    pop  rsi
+    pop  rcx
+    pop  rbx
+    ret
